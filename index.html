@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube View Tools</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">▶</div>
+        <div>
+          <h1>YouTube View Tools</h1>
+          <p class="subtitle">Мульти-просмотрщик с управлением очередью, звуком и предпросмотром</p>
+        </div>
+      </div>
+
+      <div class="status-pills" id="statusBar">
+        <span class="pill">Окна: <strong id="statTotal">0</strong></span>
+        <span class="pill pill-green">Играет: <strong id="statPlaying">0</strong></span>
+        <span class="pill pill-amber">Буфер/Пауза: <strong id="statPaused">0</strong></span>
+      </div>
+    </header>
+
+    <section class="control-panel">
+      <div class="panel-grid">
+        <!-- URL Input -->
+        <div class="field field-wide">
+          <div class="field-header">
+            <label for="videoUrls">Ссылка на YouTube (или несколько ссылок, по одной на строку)</label>
+            <div class="inline-actions">
+              <button type="button" class="btn-ghost btn-xs" id="btnPaste">Вставить</button>
+              <button type="button" class="btn-ghost btn-xs" id="btnClear">Очистить</button>
+            </div>
+          </div>
+          <textarea
+            id="videoUrls"
+            rows="2"
+            placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ&#10;Можно вставить несколько ссылок — просмотрщики распределят их по очереди или случайно"
+          ></textarea>
+        </div>
+
+        <!-- Viewer Count -->
+        <div class="field">
+          <label for="viewerCount">Количество просмотрщиков (любое число)</label>
+          <div class="count-row">
+            <input type="number" id="viewerCount" min="1" value="12" placeholder="Например: 12, 50, 100" />
+            <div class="presets" id="countPresets">
+              <button type="button" data-count="4">4</button>
+              <button type="button" data-count="6">6</button>
+              <button type="button" data-count="9">9</button>
+              <button type="button" data-count="12" class="active">12</button>
+              <button type="button" data-count="16">16</button>
+              <button type="button" data-count="24">24</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columns -->
+        <div class="field">
+          <label for="gridCols">Сетка (колонок)</label>
+          <select id="gridCols">
+            <option value="auto" selected>Авто (по количеству)</option>
+            <option value="2">2 колонки</option>
+            <option value="3">3 колонки</option>
+            <option value="4">4 колонки</option>
+            <option value="5">5 колонок</option>
+            <option value="6">6 колонок</option>
+          </select>
+        </div>
+
+        <!-- Launch Order -->
+        <div class="field">
+          <label for="launchMode">Запуск просмотрщиков</label>
+          <select id="launchMode">
+            <option value="sequential" selected>По очереди (с задержкой)</option>
+            <option value="random">Случайно (порядок и задержка)</option>
+            <option value="simultaneous">Все сразу</option>
+          </select>
+        </div>
+
+        <!-- Delay -->
+        <div class="field">
+          <label for="delaySec">Задержка старта (сек)</label>
+          <input type="number" id="delaySec" min="0" max="60" step="0.5" value="1.5" />
+        </div>
+
+        <!-- Start Position -->
+        <div class="field">
+          <label for="startPosMode">Начало воспроизведения</label>
+          <select id="startPosMode">
+            <option value="beginning">С начала (0:00)</option>
+            <option value="random" selected>Случайное начало</option>
+          </select>
+        </div>
+
+        <!-- Toggles -->
+        <div class="field field-toggles">
+          <label class="toggle">
+            <input type="checkbox" id="muteAll" checked />
+            <span class="toggle-track"></span>
+            <span>Отключить звук (Mute)</span>
+          </label>
+
+          <label class="toggle">
+            <input type="checkbox" id="hidePreview" />
+            <span class="toggle-track"></span>
+            <span>Отключить предпросмотр</span>
+          </label>
+
+          <label class="toggle">
+            <input type="checkbox" id="loopVideos" checked />
+            <span class="toggle-track"></span>
+            <span>Зациклить видео</span>
+          </label>
+        </div>
+
+        <!-- Proxy Spoof Section -->
+        <div class="field field-wide proxy-box">
+          <div class="field-header">
+            <label for="proxyListInput">
+              Proxy Spoof — список прокси (<span id="proxyCountLabel">0 шт.</span>)
+            </label>
+            <div class="inline-actions">
+              <label class="btn-ghost btn-xs file-btn">
+                Загрузить proxy-lists.txt
+                <input type="file" id="proxyFileInput" accept=".txt,.csv,.list" hidden />
+              </label>
+              <button type="button" class="btn-ghost btn-xs" id="btnClearProxies">Очистить прокси</button>
+            </div>
+          </div>
+          <textarea
+            id="proxyListInput"
+            rows="2"
+            placeholder="ip:port, ip:port, ip:port (через запятую или с новой строки, например: 192.168.1.10:8080, 45.12.34.56:3128)"
+          ></textarea>
+          <div class="proxy-options">
+            <div class="proxy-opt">
+              <label for="proxyAssignMode">Распределение прокси</label>
+              <select id="proxyAssignMode">
+                <option value="sequential" selected>По очереди</option>
+                <option value="random">Случайно</option>
+              </select>
+            </div>
+            <div class="proxy-opt">
+              <label for="proxyBrowser">Браузер для прокси-окон</label>
+              <select id="proxyBrowser">
+                <option value="auto" selected>Авто (Chrome / Edge)</option>
+                <option value="chrome">Google Chrome</option>
+                <option value="msedge">Microsoft Edge</option>
+              </select>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="proxyHeadless" checked />
+              <span class="toggle-track"></span>
+              <span>Фоновый режим (Headless, без окон)</span>
+            </label>
+          </div>
+          <p class="proxy-hint">
+            При каждом пересмотре видео (когда срабатывает зацикливание) слот автоматически закрывает старый профиль, берёт следующий неиспользованный прокси (а когда список заканчивается — идёт по кругу от самых старых к новым) и запускается с чистого профиля.
+          </p>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="primary-actions">
+          <button type="button" class="btn-primary" id="btnStart">▶ Запустить в одном окне</button>
+          <button type="button" class="btn-blue" id="btnLaunchProxy">🌐 Запустить с прокси (окна)</button>
+          <button type="button" class="btn-danger" id="btnStopProxy" disabled>■ Закрыть прокси-окна (<span id="proxyRunningCount">0</span>)</button>
+          <button type="button" class="btn-secondary" id="btnPauseAll" disabled>⏸ Пауза всем</button>
+          <button type="button" class="btn-secondary" id="btnResumeAll" disabled>▶ Продолжить</button>
+          <button type="button" class="btn-danger" id="btnStop" disabled>■ Остановить сетку</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button type="button" class="btn-ghost" id="btnToggleMuteLive">🔇 Выключить звук всем</button>
+          <button type="button" class="btn-ghost" id="btnTogglePreviewLive">👁 Скрыть предпросмотр</button>
+        </div>
+      </div>
+
+      <div id="alertBox" class="alert hidden" role="alert"></div>
+      <div id="proxyMonitor" class="proxy-monitor hidden">
+        <div class="proxy-monitor-head">
+          <strong>Фоновые прокси-воркеры: <span id="pmRunning">0</span></strong>
+          <span>Смен прокси (ротаций): <strong id="pmRotations">0</strong></span>
+        </div>
+        <div id="pmList" class="proxy-monitor-list"></div>
+      </div>
+    </section>
+
+    <main class="viewer-grid-wrap">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">📺</div>
+        <h2>Готово к запуску</h2>
+        <p>Вставьте ссылку на YouTube выше, выберите количество окон (по умолчанию 12) и нажмите <strong>«Запустить просмотр»</strong>.</p>
+      </div>
+      <div id="viewerGrid" class="viewer-grid"></div>
+    </main>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="app.js"></script>
+</body>
+</html>
